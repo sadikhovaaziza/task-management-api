@@ -3,23 +3,35 @@ const jwt = require("jsonwebtoken");
 module.exports = (req, res, next) => {
   const authHeader = req.headers.authorization;
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!authHeader) {
     return res.status(401).json({
       message: "Access denied. No token provided.",
     });
   }
 
-  try {
-    const token = authHeader.split(" ")[1];
+  const tokenParts = authHeader.split(" ");
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  if (tokenParts.length !== 2 || tokenParts[0] !== "Bearer") {
+    return res.status(401).json({
+      message: "Invalid authorization format.",
+    });
+  }
+
+  try {
+    const token = tokenParts[1];
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
 
     req.user = decoded;
 
-    next();
+    return next();
+
   } catch (error) {
-    res.status(401).json({
-      message: "Invalid token.",
+    return res.status(401).json({
+      message: "Invalid or expired token.",
     });
   }
 };

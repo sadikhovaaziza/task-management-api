@@ -167,6 +167,113 @@ This route allows viewing all users' tasks. Access is protected using two securi
 
 ---
 
+## Bug Hunt Report
+
+During the debugging stage, three common backend issues were identified and fixed.
+
+### Bug 1: Login Authentication Validation Issue
+
+**Problem:**  
+The login endpoint did not properly validate empty authentication fields. Requests without an email or password could continue processing.
+
+**Cause:**  
+The login controller attempted to find users before checking whether required login data was provided.
+
+**Fix:**
+
+*Before:*
+```javascript
+const { email, password } = req.body;
+
+const user = await User.findOne({ email });
+```
+
+*After:*
+```javascript
+const { email, password } = req.body;
+
+if (!email || !password) {
+  return res.status(400).json({
+    message: "Email and password are required",
+  });
+}
+```
+
+**Result:**  
+Invalid login requests are rejected before database operations.
+
+---
+
+### Bug 2: Invalid Data Validation Issue
+
+**Problem:**  
+The User model accepted incorrectly formatted email addresses.  
+Example:
+```json
+{
+  "email": "invalid-email"
+}
+```
+could be stored without validation.
+
+**Cause:**  
+The email field only checked that the value existed, but did not validate the email format.
+
+**Fix:**  
+Added Mongoose email format validation:
+```javascript
+email: {
+  type: String,
+  required: true,
+  unique: true,
+  lowercase: true,
+  trim: true,
+  match: [
+    /^\S+@\S+\.\S+$/,
+    "Please enter a valid email address",
+  ],
+}
+```
+
+**Result:**  
+Users must provide a valid email address during registration.
+
+---
+
+### Bug 3: Async/Await Middleware Issue
+
+**Problem:**  
+Password hashing middleware caused errors because asynchronous execution was handled incorrectly.
+
+**Cause:**  
+The Mongoose `pre("save")` middleware used an incorrect callback pattern with `next()` while working with `async/await` promises.
+
+**Fix:**
+
+*Before:*
+```javascript
+userSchema.pre("save", async function(next) {
+  ...
+  next();
+});
+```
+
+*After:*
+```javascript
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) {
+    return;
+  }
+
+  this.password = await bcrypt.hash(this.password, 10);
+});
+```
+
+**Result:**  
+Password hashing now works correctly with `async/await` and user registration completes successfully.
+
+---
+
 ## Running Tests
 
 Integration tests are written using Jest and Supertest.

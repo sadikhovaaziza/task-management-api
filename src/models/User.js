@@ -15,6 +15,10 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      match: [
+        /^\S+@\S+\.\S+$/,
+        "Please enter a valid email address",
+      ],
     },
 
     password: {
@@ -43,6 +47,7 @@ userSchema.pre("save", async function () {
 
   this.password = await bcrypt.hash(this.password, 10);
 });
+
 
 // Compare password during login
 userSchema.methods.comparePassword = async function (password) {
