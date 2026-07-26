@@ -274,9 +274,19 @@ Password hashing now works correctly with `async/await` and user registration co
 
 ---
 
-## Running Tests
+## Test Report
 
-Integration tests are written using Jest and Supertest.
+Integration tests were created using Jest and Supertest.
+
+Current test coverage includes:
+
+- API health check
+- User registration
+- Registration validation (missing required fields)
+- Task creation
+- Task validation (missing title)
+- Admin route authorization
+- User access restriction for admin routes
 
 Run:
 
@@ -284,12 +294,15 @@ Run:
 npm test
 ```
 
-**Expected result:**
+All tests are passing successfully:
 
 ```text
 PASS test/api.test.js
-  ✓ 6 tests passed
+
+Tests: 7 passed, 7 total
 ```
+
+![Tests Passed](screenshots/tests-passed.png)
 
 ---
 

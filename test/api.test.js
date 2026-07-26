@@ -15,6 +15,7 @@ describe("Task Management API", () => {
     const response = await request(app).get("/");
 
     expect(response.statusCode).toBe(200);
+
     expect(response.body.message)
       .toBe("Task Management API is running!");
   });
@@ -32,9 +33,29 @@ describe("Task Management API", () => {
 
 
     expect(response.statusCode).toBe(201);
-    expect(response.body.token).toBeDefined();
+
+    expect(response.body.token)
+      .toBeDefined();
 
     token = response.body.token;
+  });
+
+
+
+  // Edge case: missing required registration data
+  test("Register user without required fields should fail", async () => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({
+        name: "Test User",
+        email: `invalid${Date.now()}@example.com`
+      });
+
+
+    expect(response.statusCode).toBe(400);
+
+    expect(response.body.message)
+      .toBe("Please fill in all fields");
   });
 
 
@@ -52,6 +73,7 @@ describe("Task Management API", () => {
 
 
     expect(response.statusCode).toBe(400);
+
     expect(response.body.message)
       .toBe("Title is required");
   });
@@ -72,6 +94,7 @@ describe("Task Management API", () => {
 
 
     expect(response.statusCode).toBe(201);
+
     expect(response.body.title)
       .toBe("Complete Job Simulation");
   });
@@ -88,6 +111,7 @@ describe("Task Management API", () => {
     });
 
 
+
     const loginResponse = await request(app)
       .post("/api/auth/login")
       .send({
@@ -99,6 +123,7 @@ describe("Task Management API", () => {
     adminToken = loginResponse.body.token;
 
 
+
     const response = await request(app)
       .get("/api/tasks/admin/all")
       .set(
@@ -108,6 +133,7 @@ describe("Task Management API", () => {
 
 
     expect(response.statusCode).toBe(200);
+
     expect(Array.isArray(response.body))
       .toBe(true);
 
@@ -127,12 +153,16 @@ describe("Task Management API", () => {
 
     expect(response.statusCode).toBe(403);
 
+
     expect(response.body.message)
       .toBe("Access denied. Admins only.");
 
   });
 
+
 });
+
+
 
 afterAll(async () => {
   await mongoose.connection.close();
