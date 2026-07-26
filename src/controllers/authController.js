@@ -23,15 +23,20 @@ exports.register = async (req, res) => {
     }
 
     // Create user
-    const user = await User.create({
-      name,
-      email,
-      password,
+    const user = new User({
+        name,
+        email,
+        password,
     });
 
+    await user.save();
+    
     // Generate JWT token
     const token = jwt.sign(
-      { id: user._id },
+      {
+        id: user._id,
+        role: user.role,
+      },
       process.env.JWT_SECRET,
       {
         expiresIn: "7d",
@@ -45,6 +50,7 @@ exports.register = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
 
@@ -54,6 +60,7 @@ exports.register = async (req, res) => {
     });
   }
 };
+
 
 // Login user
 exports.login = async (req, res) => {
@@ -78,9 +85,12 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Generate token
+    // Generate JWT token
     const token = jwt.sign(
-      { id: user._id },
+      {
+        id: user._id,
+        role: user.role,
+      },
       process.env.JWT_SECRET,
       {
         expiresIn: "7d",
@@ -94,6 +104,7 @@ exports.login = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
 
